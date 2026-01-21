@@ -19,7 +19,9 @@
                 // 2. Where the LIBRARY files are (.lib)
                 // We point DIRECTLY to the files you found in the VC/x64/MD folder.
                 "C:\\Program Files\\OpenSSL-Win64\\lib\\VC\\x64\\MD\\libssl.lib",
-                "C:\\Program Files\\OpenSSL-Win64\\lib\\VC\\x64\\MD\\libcrypto.lib"
+                "C:\\Program Files\\OpenSSL-Win64\\lib\\VC\\x64\\MD\\libcrypto.lib",
+
+                "-lws2_32"
             ],
             "options": {
                 "cwd": "${fileDirname}"

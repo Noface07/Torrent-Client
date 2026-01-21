@@ -275,6 +275,67 @@ std::string sha1Hex(const std::vector<uint8_t> &data,
     return oss.str();
 }
 
+vector<string> extractTrackers(const BencodeValue &root)
+{
+
+    if (root.type != BencodeValue::Type::Dict)
+    {
+        throw runtime_error("torrent type is not dict");
+    }
+
+    vector<string> trackers;
+
+    auto it = root.dict.find("announce-list");
+    if (it != root.dict.end())
+    {
+        if (it->second.type != BencodeValue::Type::List)
+        {
+            throw runtime_error("announce List is not list");
+        }
+
+        for (const auto &tier : it->second.list)
+        {
+            if (tier.type != BencodeValue::Type::List)
+            {
+                throw runtime_error("announce-list tier is not a list");
+            }
+
+            for (const auto &tracker : tier.list)
+            {
+                if (tracker.type != BencodeValue::Type::String)
+                {
+                    throw std::runtime_error("tracker URL is not a string");
+                }
+
+                if (tracker.str.rfind("http://") || tracker.str.rfind("https://"))
+                {
+                    trackers.push_back(tracker.str);
+                }
+            }
+        }
+
+        if (trackers.empty())
+        {
+            auto it2 = root.dict.find("announce");
+            if (it2 == root.dict.end())
+            {
+                throw runtime_error("no announce or announce-list found");
+            }
+
+            if (it2->second.type == BencodeValue::Type::String)
+            {
+                throw runtime_error("anounce is not a string");
+            }
+
+            trackers.push_back(it2->second.str);
+        }
+
+
+    }
+
+            return trackers;
+}
+
 int main()
 {
     try
@@ -293,6 +354,14 @@ int main()
 
         std::string infoHash = sha1Hex(data, g_info_start, g_info_end);
         std::cout << "Info-hash: " << infoHash << "\n";
+
+        auto trackers = extractTrackers(root);
+
+        std::cout << "Trackers:\n";
+        for (const auto &t : trackers)
+        {
+            std::cout << "  " << t << "\n";
+        }
 
         // std::cout << "Torrent parsed successfully\n";
     }
